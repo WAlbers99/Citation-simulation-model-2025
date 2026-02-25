@@ -1,0 +1,16 @@
+
+dt = 0.1;
+N_samples = 100 ; 
+
+
+t = 0:(N_samples - 1);
+t = t* dt;
+
+y = sin(t);
+
+
+for i=1 
+moving_square_average(y)
+
+
+
