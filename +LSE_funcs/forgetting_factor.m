@@ -1,4 +1,4 @@
-function dynamic_forgetting_factor = forgetting_factor(a_k1,l_k1,y_k1,theta_k,sigma_0)
+function dynamic_forgetting_factor = forgetting_factor(a_k1,l_k1,y_k1,theta_k,sigma_0, min_val)
 %FORGETTING_FACTOR Adaptive forgetting factor based on Fortescue method
 % 	(AI docstring incomming for potential later use)
 %   dynamic_forgetting_factor = FORGETTING_FACTOR(a_k1, l_k1, y_k1, ...
@@ -28,12 +28,15 @@ function dynamic_forgetting_factor = forgetting_factor(a_k1,l_k1,y_k1,theta_k,si
 %       theta_k : Parameter estimate θ(k)          [n×1]
 %       sigma_0 : Tuning parameter σ0 controlling adaptation aggressiveness
 %                 Recommended range (assignment): 1 ≤ σ0 ≤ 10
-%
+%       min_val : Minimum value for the adaptive 
 %   OUTPUT:
 %       dynamic_forgetting_factor : Adaptive forgetting factor λ(k+1)
 %
 %#codegen
 
-dynamic_forgetting_factor = 1 - 1/sigma_0 * (1 - a_k1 * l_k1) * (y_k1 - a_k1 * theta_k)^2;
+raw_dynamic_forgetting_factor = 1 - 1/sigma_0 * (1 - a_k1 * l_k1) * (y_k1 - a_k1 * theta_k)^2;
+
+dynamic_forgetting_factor = max(min_val, raw_dynamic_forgetting_factor);
+
 end
 

@@ -1,8 +1,11 @@
 %% runtime parameters
 
 runtime_param = struct();
-runtime_param.monitoring_method = 1;
+runtime_param.monitoring_method = 0;
 
+runtime_param.const_lambda = 0.99;
+runtime_param.sigma0 = 10;
+runtime_param.min_lambda = 0.25;
 %% constant parameters
 % set specific settings such that the structure loading works
 mdl = 'Citation_FlightGear_v2';  
@@ -90,7 +93,6 @@ cov.cn = large_value*eye(param_idx.n_cn);
 
 
 %% ---- Make param_idx / cov_idx usable as Bus-typed Constant values ----
-% Assumes you have already created the structs: param_idx and cov_idx
 
 % Always put the structs in BASE, because your Constant blocks' Value
 % parameters resolve from a workspace, and bus-typed constants typically
@@ -143,3 +145,9 @@ assignin(mw, "mov_square_avg", mov_square_avg)
 assignin(mw, "spectral_analysis_param", spectral_analysis_param)
 
 
+%% load the initial parameters
+
+
+baseline_param = load("baseline_file.mat");
+
+base_params = baseline_param.data.Data(end,:);
