@@ -1,4 +1,9 @@
+%% runtime parameters
 
+runtime_param = struct();
+runtime_param.monitoring_method = 1;
+
+%% constant parameters
 % set specific settings such that the structure loading works
 mdl = 'Citation_FlightGear_v2';  
 if ~bdIsLoaded(mdl)
@@ -104,30 +109,7 @@ busInfo = Simulink.Bus.createObject(cov_idx);
 CovIdxBus = evalin('base', busInfo.busName);
 assignin('base','CovIdxBus', CovIdxBus);
 evalin('base', ['clear ' busInfo.busName]);
-% 
-% Put structs in base so Constant blocks can resolve values
-% assignin('base','Inertia',Inertia);
-% assignin('base','aircraft',aircraft);
-% assignin('base','atmos',atmos);
-% 
-% ---------- Inertia Bus ----------
-% busInfo = Simulink.Bus.createObject(Inertia);
-% InertiaBus = evalin('base',busInfo.busName);
-% assignin('base','InertiaBus',InertiaBus);
-% evalin('base',['clear ' busInfo.busName]);
-% 
-% ---------- Aircraft Bus ----------
-% busInfo = Simulink.Bus.createObject(aircraft);
-% AircraftBus = evalin('base',busInfo.busName);
-% assignin('base','AircraftBus',AircraftBus);
-% evalin('base',['clear ' busInfo.busName]);
-% 
-% ---------- Atmos Bus ----------
-% busInfo = Simulink.Bus.createObject(atmos);
-% AtmosBus = evalin('base',busInfo.busName);
-% assignin('base','AtmosBus',AtmosBus);
-% evalin('base',['clear ' busInfo.busName]);
-% 
+
 
 mdl = 'Citation_FlightGear_v2';
 mw  = get_param(mdl,'ModelWorkspace');
@@ -140,3 +122,24 @@ assignin(mw,'atmos',atmos);
 
 assignin(mw,'param_idx',param_idx);
 assignin(mw,'cov_idx',cov_idx);
+%% monitoring parameters
+
+acf_params = struct();
+acf_params.treshold = 1;
+acf_params.k_gap = 5;
+acf_params.N_window = 50;
+
+mov_square_avg = struct();
+mov_square_avg.n_samples = 50;
+mov_square_avg.treshold = 100;
+
+spectral_analysis_param = struct();
+spectral_analysis_param.threshold = 20;
+spectral_analysis_param.N_window = 50;
+
+
+assignin(mw, "acf_params", acf_params)
+assignin(mw, "mov_square_avg", mov_square_avg)
+assignin(mw, "spectral_analysis_param", spectral_analysis_param)
+
+

@@ -1,4 +1,4 @@
-function [p_k,P_cov_new] = Recursive_LSE(y_k,h_k,p_k_min, lambda_k, P_cov_old)
+function [p_k,P_cov_new, L_k] = Recursive_LSE(y_k,h_k,p_k_min, lambda_k, P_cov_old)
 %RECURSIVE_LSE Recursive Least Squares parameter update for aerodynamic ID
 %   (AI docstring for later use)
 %   [p_k, P_cov_new] = RECURSIVE_LSE(y_k, h_k, p_k_min, lambda_k, P_cov_old)
@@ -39,6 +39,7 @@ function [p_k,P_cov_new] = Recursive_LSE(y_k,h_k,p_k_min, lambda_k, P_cov_old)
 %
 %   A
 %#codegen
+
 
 % update gain
 L_k = P_cov_old * h_k  / (h_k.' * P_cov_old * h_k  + lambda_k);

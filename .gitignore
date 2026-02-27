@@ -1,0 +1,78 @@
+##################################################
+# MATLAB / Simulink .gitignore
+##################################################
+
+############################
+# MATLAB Cache & Temporary
+############################
+
+# Simulink cache folder
+slprj/
+
+# Code generation folders
+codegen/
+*_ert_rtw/
+*_grt_rtw/
+*_rtw/
+
+# Simulink autosave files
+*.autosave
+
+# MATLAB temporary files
+*.asv
+*.m~
+*.mdl.r201*
+*.slx.r201*
+
+# MATLAB preferences & desktop state
+prefdir/
+*.prf
+desktop.ini
+
+# Simulink working folders
+work/
+resources/project/
+
+############################
+# MAT Files (data files)
+############################
+
+# MATLAB data files
+*.mat
+
+############################
+# Simulation Output
+############################
+
+# Simulink simulation cache
+*.slxc
+
+# Simulation results
+*.log
+*.tmp
+
+############################
+# Coverage / Testing
+############################
+
+coverage/
+*.cvt
+*.xml
+
+############################
+# OS generated files
+############################
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+############################
+# Editor / IDE
+############################
+
+.vscode/
+.idea/
+*.swp

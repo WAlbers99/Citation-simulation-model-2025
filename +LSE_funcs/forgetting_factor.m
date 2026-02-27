@@ -33,7 +33,6 @@ function dynamic_forgetting_factor = forgetting_factor(a_k1,l_k1,y_k1,theta_k,si
 %       dynamic_forgetting_factor : Adaptive forgetting factor λ(k+1)
 %
 %#codegen
-%#codegen
 
 dynamic_forgetting_factor = 1 - 1/sigma_0 * (1 - a_k1 * l_k1) * (y_k1 - a_k1 * theta_k)^2;
 end
