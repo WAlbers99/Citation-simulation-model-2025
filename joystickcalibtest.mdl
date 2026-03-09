@@ -44,8 +44,8 @@ __MWOPC_PART_BEGIN__ /metadata/coreProperties.xml
   <dcterms:created xsi:type="dcterms:W3CDTF">2006-06-29T13:25:52Z</dcterms:created>
   <dc:creator>tjjlombaerts</dc:creator>
   <cp:lastModifiedBy>Wesse</cp:lastModifiedBy>
-  <dcterms:modified xsi:type="dcterms:W3CDTF">2026-02-25T10:31:59Z</dcterms:modified>
-  <cp:revision>1.37</cp:revision>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2026-02-28T17:21:11Z</dcterms:modified>
+  <cp:revision>1.38</cp:revision>
   <cp:version>R2024b</cp:version>
 </cp:coreProperties>
 
@@ -117,7 +117,7 @@ __MWOPC_PART_BEGIN__ /simulink/blockdiagram.xml
     <ConfigManagerSettings>
       <P Name="ModifiedByFormat">%&lt;Auto&gt;</P>
       <P Name="ModifiedDateFormat">%&lt;Auto&gt;</P>
-      <P Name="ModelVersionFormat">%&lt;AutoIncrement:1.37&gt;</P>
+      <P Name="ModelVersionFormat">%&lt;AutoIncrement:1.38&gt;</P>
     </ConfigManagerSettings>
     <EditorSettings>
       <P Name="LibraryLinkDisplay">none</P>
@@ -1100,11 +1100,11 @@ __MWOPC_PART_BEGIN__ /simulink/ScheduleEditor.xml
 __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
 <?xml version="1.0" encoding="utf-8"?>
 <System>
-  <P Name="Location">[-1921, -628, 1, 413]</P>
+  <P Name="Location">[-1, -8, 1921, 1033]</P>
   <P Name="Open">on</P>
-  <P Name="ZoomFactor">80</P>
+  <P Name="ZoomFactor">125</P>
   <P Name="ReportName">simulink-default.rpt</P>
-  <P Name="SIDHighWatermark">59</P>
+  <P Name="SIDHighWatermark">60</P>
   <Block BlockType="DiscreteIntegrator" Name="Accumulator" SID="47">
     <PortCounts in="1" out="1"/>
     <P Name="Position">[1395, 187, 1430, 223]</P>
@@ -1222,6 +1222,12 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
     <PortCounts in="1"/>
     <P Name="Position">[515, 85, 625, 135]</P>
     <P Name="ZOrder">-12</P>
+    <P Name="Decimation">1</P>
+  </Block>
+  <Block BlockType="Display" Name="Display4" SID="60">
+    <PortCounts in="1"/>
+    <P Name="Position">[160, -34, 1020, -16]</P>
+    <P Name="ZOrder">20</P>
     <P Name="Decimation">1</P>
   </Block>
   <Block BlockType="Display" Name="Display7" SID="53">
@@ -1407,11 +1413,6 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
     <P Name="ZOrder">6</P>
     <P Name="Inputs">|++</P>
   </Block>
-  <Block BlockType="Terminator" Name="Terminator3" SID="29">
-    <P Name="Position">[115, 215, 135, 235]</P>
-    <P Name="ZOrder">-29</P>
-    <P Name="ShowName">off</P>
-  </Block>
   <Block BlockType="Terminator" Name="Terminator4" SID="30">
     <P Name="Position">[115, 245, 135, 265]</P>
     <P Name="ZOrder">-30</P>
@@ -1443,9 +1444,10 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
     <P Name="Dst">8#in:1</P>
   </Line>
   <Line>
-    <P Name="ZOrder">2</P>
+    <P Name="ZOrder">91</P>
     <P Name="Src">24#out:2</P>
-    <P Name="Dst">29#in:1</P>
+    <P Name="Points">[19, 0; 0, -250]</P>
+    <P Name="Dst">60#in:1</P>
   </Line>
   <Line>
     <P Name="ZOrder">3</P>
@@ -1626,16 +1628,8 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   <Line>
     <P Name="ZOrder">66</P>
     <P Name="Src">56#out:1</P>
-    <P Name="Points">[51, 0; 0, 5]</P>
-    <Branch>
-      <P Name="ZOrder">68</P>
-      <P Name="Points">[0, 45; 69, 0]</P>
-    </Branch>
-    <Branch>
-      <P Name="ZOrder">67</P>
-      <P Name="Points">[49, 0]</P>
-      <P Name="Dst">41#in:2</P>
-    </Branch>
+    <P Name="Points">[51, 0; 0, 5; 49, 0]</P>
+    <P Name="Dst">41#in:2</P>
   </Line>
   <Line>
     <P Name="ZOrder">47</P>
@@ -1673,16 +1667,8 @@ __MWOPC_PART_BEGIN__ /simulink/systems/system_root.xml
   <Line>
     <P Name="ZOrder">70</P>
     <P Name="Src">57#out:1</P>
-    <P Name="Points">[49, 0]</P>
-    <Branch>
-      <P Name="ZOrder">72</P>
-      <P Name="Points">[0, -75; -28, 0; 0, -35; 24, 0]</P>
-    </Branch>
-    <Branch>
-      <P Name="ZOrder">71</P>
-      <P Name="Points">[61, 0]</P>
-      <P Name="Dst">41#in:1</P>
-    </Branch>
+    <P Name="Points">[110, 0]</P>
+    <P Name="Dst">41#in:1</P>
   </Line>
   <Line>
     <P Name="ZOrder">69</P>
@@ -1758,7 +1744,7 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
   <Object PropName="BdWindowsInfo" ObjectID="1" ClassName="Simulink.BDWindowsInfo">
     <Object PropName="WindowsInfo" ObjectID="2" ClassName="Simulink.WindowInfo">
       <P Name="IsActive" Class="logical">1</P>
-      <P Name="Location" Class="double">[-1921.0, -628.0, 1922.0, 1041.0]</P>
+      <P Name="Location" Class="double">[-1.0, -8.0, 1922.0, 1041.0]</P>
       <Object PropName="ModelBrowserInfo" ObjectID="3" ClassName="Simulink.ModelBrowserInfo">
         <P Name="Visible" Class="logical">0</P>
         <P Name="DockPosition" Class="char">Left</P>
@@ -1775,12 +1761,12 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
         <P Name="IsTabbed" Class="logical">1</P>
         <P Name="ViewObjType" Class="char">SimulinkTopLevel</P>
         <P Name="LoadSaveID" Class="char">0</P>
-        <P Name="Extents" Class="double">[1570.0, 571.0]</P>
-        <P Name="ZoomFactor" Class="double">0.8</P>
-        <P Name="Offset" Class="double">[-69.557742276234052, -124.61185054734301]</P>
-        <P Name="SceneRectInView" Class="double">[-69.557742276234052, -124.61185054734301, 1962.5, 713.75]</P>
+        <P Name="Extents" Class="double">[1882.0, 805.0]</P>
+        <P Name="ZoomFactor" Class="double">1.25</P>
+        <P Name="Offset" Class="double">[-186.36084294105206, -207.90787399890741]</P>
+        <P Name="SceneRectInView" Class="double">[-186.36084294105206, -207.90787399890741, 1505.6, 644.0]</P>
       </Object>
-      <Array PropName="DockComponentsInfo" Type="Simulink.DockComponentInfo" Dimension="1*3">
+      <Array PropName="DockComponentsInfo" Type="Simulink.DockComponentInfo" Dimension="1*2">
         <Object ObjectID="6">
           <P Name="Type" Class="char">GLUE2:PropertyInspector</P>
           <P Name="ID" Class="char">Property Inspector</P>
@@ -1806,20 +1792,8 @@ __MWOPC_PART_BEGIN__ /simulink/windowsInfo.xml
           <P Name="Height" Class="int32">480</P>
           <P Name="Minimized" Class="char">Unset</P>
         </Object>
-        <Object ObjectID="8">
-          <P Name="Type" Class="char">LibraryBrowser2 LibraryBrowserStudioComponent</P>
-          <P Name="ID" Class="char">joystickcalibtest</P>
-          <P Name="Visible" Class="logical">1</P>
-          <P Name="CreateCallback" Class="char"/>
-          <P Name="UserData" Class="char"/>
-          <P Name="Floating" Class="logical">0</P>
-          <P Name="DockPosition" Class="char">Left</P>
-          <P Name="Width" Class="int32">304</P>
-          <P Name="Height" Class="int32">838</P>
-          <P Name="Minimized" Class="char">Unset</P>
-        </Object>
       </Array>
-      <P Name="WindowState" Class="char">AAAA/wAAAAD9AAAAAwAAAAAAAAE0AAADYvwCAAAABPsAAAAWAEQAbwBjAGsAVwBpAGQAZwBlAHQAMwEAAAAxAAAB+AAAAAAAAAAA+wAAABYARABvAGMAawBXAGkAZABnAGUAdAA0AAAAAAD/////AAAAAAAAAAD8AAAAeQAAA2IAAADHAP////oAAAABAgAAAAL7AAAAUgBHAEwAVQBFADIAIAB0AHIAZQBlACAAYwBvAG0AcABvAG4AZQBuAHQALwBHAEwAVQBFADIAIAB0AHIAZQBlACAAYwBvAG0AcABvAG4AZQBuAHQAAAAAAP////8AAABjAP////sAAAB+AEwAaQBiAHIAYQByAHkAQgByAG8AdwBzAGUAcgAyACAATABpAGIAcgBhAHIAeQBCAHIAbwB3AHMAZQByAFMAdAB1AGQAaQBvAEMAbwBtAHAAbwBuAGUAbgB0AC8AagBvAHkAcwB0AGkAYwBrAGMAYQBsAGkAYgB0AGUAcwB0AQAAAAD/////AAAAxwD////7AAAAYABTAGkAbQB1AGwAaQBuAGsAOgBFAGQAaQB0AG8AcgA6AFIAZQBmAGUAcgBlAG4AYwBlAGQARgBpAGwAZQBzAC8AUgBlAGYAZQByAGUAbgBjAGUAZAAgAEYAaQBsAGUAcwAAAAAA/////wAAAIwA////AAAAAQAAAAAAAAAA/AIAAAAB+wAAAFQARwBMAFUARQAyADoAUAByAG8AcABlAHIAdAB5AEkAbgBzAHAAZQBjAHQAbwByAC8AUAByAG8AcABlAHIAdAB5ACAASQBuAHMAcABlAGMAdABvAHIAAAAAAP////8AAAGsAP///wAAAAMAAAZIAAAA5vwBAAAAAfwAAAE4AAAGSAAAAnkA////+gAAAAEBAAAAAvv/////AQAAAAD/////AAACeQD////7/////wEAAAAA/////wAAAVMA////AAAGSAAAAngAAAABAAAAAgAAAAEAAAAC/AAAAAA=</P>
+      <P Name="WindowState" Class="char">AAAA/wAAAAD9AAAAAwAAAAAAAAE0AAADYvwCAAAABPsAAAAWAEQAbwBjAGsAVwBpAGQAZwBlAHQAMwEAAAAxAAAB+AAAAAAAAAAA+wAAABYARABvAGMAawBXAGkAZABnAGUAdAA0AAAAAAD/////AAAAAAAAAAD8AAAAeQAAA2IAAAAAAP////oAAAABAgAAAAL7AAAAUgBHAEwAVQBFADIAIAB0AHIAZQBlACAAYwBvAG0AcABvAG4AZQBuAHQALwBHAEwAVQBFADIAIAB0AHIAZQBlACAAYwBvAG0AcABvAG4AZQBuAHQAAAAAAP////8AAABjAP////sAAAB+AEwAaQBiAHIAYQByAHkAQgByAG8AdwBzAGUAcgAyACAATABpAGIAcgBhAHIAeQBCAHIAbwB3AHMAZQByAFMAdAB1AGQAaQBvAEMAbwBtAHAAbwBuAGUAbgB0AC8AagBvAHkAcwB0AGkAYwBrAGMAYQBsAGkAYgB0AGUAcwB0AQAAAAD/////AAAAAAAAAAD7AAAAYABTAGkAbQB1AGwAaQBuAGsAOgBFAGQAaQB0AG8AcgA6AFIAZQBmAGUAcgBlAG4AYwBlAGQARgBpAGwAZQBzAC8AUgBlAGYAZQByAGUAbgBjAGUAZAAgAEYAaQBsAGUAcwAAAAAA/////wAAAIwA////AAAAAQAAAAAAAAAA/AIAAAAB+wAAAFQARwBMAFUARQAyADoAUAByAG8AcABlAHIAdAB5AEkAbgBzAHAAZQBjAHQAbwByAC8AUAByAG8AcABlAHIAdAB5ACAASQBuAHMAcABlAGMAdABvAHIAAAAAAP////8AAAGsAP///wAAAAMAAAZIAAAA5vwBAAAAAvwAAAE4AAAGSAAAAAAA////+v////8BAAAAAPv/////AAAAAAD/////AAACeQD///8AAAeAAAADYgAAAAEAAAACAAAAAQAAAAL8AAAAAA==</P>
       <Array PropName="PersistedApps" Type="Cell" Dimension="0*1"/>
       <P Name="WindowUuid" Class="char">95e0c9e6-16ff-4873-b884-1be55ad7e19f</P>
     </Object>

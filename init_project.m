@@ -1,23 +1,72 @@
 %% runtime parameters
 
+INVERSION_CONTROLLER = Simulink.Parameter(0); %NDI= 0, INDI =1;
 runtime_param = struct();
-runtime_param.monitoring_method = 0;
+runtime_param.monitoring_method = 1; % 0 dynamic, 1 acf,2 mov square, 3 variance
 
-runtime_param.const_lambda = 0.99;
-runtime_param.sigma0 = 10;
+runtime_param.const_lambda = 1;
+runtime_param.sigma0 = 3;
 runtime_param.min_lambda = 0.25;
+
+% monitoring parameters
+acf_params = struct();
+acf_params.treshold = 4.5e-4;
+acf_params.k_gap = 6;
+acf_params.N_window = 50;
+
+mov_square_avg = struct();
+mov_square_avg.n_samples = 25;
+mov_square_avg.treshold = 3e-4;
+
+spectral_analysis_param = struct();
+spectral_analysis_param.threshold = 1.05;
+spectral_analysis_param.N_window = 50;
+
+% gains and time constants
+
+classical_gains = struct();
+classical_gains.aileron.p = -1;
+classical_gains.aileron.i = -0.5;
+classical_gains.elevator.p = -2;
+classical_gains.elevator.i = -0.5;
+classical_gains.rudder.p = -2;
+classical_gains.rudder.i = -0.1;
+
+ndi_lc = struct();
+ndi_lc.pitch.p   =  10;
+ndi_lc.roll.p    =  10;
+ndi_lc.yaw.p     =  10;
+
+ndi_lc.pitch.i   =  3;
+ndi_lc.roll.i    =  3;
+ndi_lc.yaw.i     =  3;
+
+
+indi_lc = struct();
+indi_lc.pitch.p   = 8;
+indi_lc.pitch.i   = 6;
+indi_lc.roll.p    = 8;
+indi_lc.roll.i    = 7;
+indi_lc.yaw.p     = 6;
+indi_lc.yaw.i     = 5;
+
+joystick_filtering.pitch = 0.1;
+joystick_filtering.roll  = 0.1;
+joystick_filtering.beta  = 0.1;
+
+
 %% constant parameters
-% set specific settings such that the structure loading works
-mdl = 'Citation_FlightGear_v2';  
-if ~bdIsLoaded(mdl)
-    load_system(mdl);
-end
-set_param(mdl,'UnderspecifiedInitializationDetection','Simplified');
 
 Inertia.Ixx = 15351; %kg m^2
 Inertia.Iyy = 22965; %kg m^2
 Inertia.Izz = 36220; %kg m^2
-Inertia.Ixz = 1908; %kg m^2
+Inertia.Ixz = 1908;  %kg m^2
+
+Inertia.I = [Inertia.Ixx,   0,              -Inertia.Ixz;
+              0,            Inertia.Iyy,    0;
+             -Inertia.Ixz,   0,             Inertia.Izz];  %kg m^2
+
+Inertia.Iinv = inv(Inertia.I);
 
 aircraft.b = 13.250; %m
 aircraft.S = 24.99; % m^2
@@ -76,11 +125,13 @@ cov_idx.cm = k:(k + cov_idx.n_cm - 1);  k = k + cov_idx.n_cm;
 cov_idx.cn = k:(k + cov_idx.n_cn - 1); 
 cov_idx.total_length = cov_idx.cn(end);
 
-
+kt_to_ms = 1 ;%0.5144444;
 
 % --- initial parameters and covariance
 
-init_param = zeros(cov_idx.total_length, 1);
+%have a small value here otherwise, get the singular matrix warnings at the
+%beginning of the simulation
+base_params = 0.0*ones(31,1); 
 
 large_value = 10000;
 cov.cx = large_value*eye(param_idx.n_cx);
@@ -90,32 +141,13 @@ cov.cl = large_value*eye(param_idx.n_cl);
 cov.cm = large_value*eye(param_idx.n_cm);
 cov.cn = large_value*eye(param_idx.n_cn);
 
+% indi parameters are fixed
+params_indi = load("baseline_file.mat");
+params_indi = params_indi.data.Data(end,:);
 
-
-%% ---- Make param_idx / cov_idx usable as Bus-typed Constant values ----
-
-% Always put the structs in BASE, because your Constant blocks' Value
-% parameters resolve from a workspace, and bus-typed constants typically
-% expect the value to resolve there too.
-assignin('base','param_idx',param_idx);
-assignin('base','cov_idx',cov_idx);
-
-% Create Bus object for param_idx in BASE (do NOT store bus objects in model workspace)
-busInfo = Simulink.Bus.createObject(param_idx);          % NOTE: struct value, no quotes
-ParamIdxBus = evalin('base', busInfo.busName);
-assignin('base','ParamIdxBus', ParamIdxBus);
-evalin('base', ['clear ' busInfo.busName]);              % removes temp slBusX
-
-% Create Bus object for cov_idx in BASE
-busInfo = Simulink.Bus.createObject(cov_idx);
-CovIdxBus = evalin('base', busInfo.busName);
-assignin('base','CovIdxBus', CovIdxBus);
-evalin('base', ['clear ' busInfo.busName]);
-
-
+% assign structs to the model workspace
 mdl = 'Citation_FlightGear_v2';
 mw  = get_param(mdl,'ModelWorkspace');
-
 
 % assign the structs to the model workspace
 assignin(mw,'Inertia',Inertia);
@@ -124,30 +156,22 @@ assignin(mw,'atmos',atmos);
 
 assignin(mw,'param_idx',param_idx);
 assignin(mw,'cov_idx',cov_idx);
-%% monitoring parameters
 
-acf_params = struct();
-acf_params.treshold = 1;
-acf_params.k_gap = 5;
-acf_params.N_window = 50;
 
-mov_square_avg = struct();
-mov_square_avg.n_samples = 50;
-mov_square_avg.treshold = 100;
+% Create Bus object for param_idx in BASE 
+busInfo = Simulink.Bus.createObject(param_idx);         
+ParamIdxBus = evalin('base', busInfo.busName);
+assignin('base','ParamIdxBus', ParamIdxBus);
+evalin('base', ['clear ' busInfo.busName]);              
 
-spectral_analysis_param = struct();
-spectral_analysis_param.threshold = 20;
-spectral_analysis_param.N_window = 50;
-
+% Create Bus object for cov_idx in BASE
+busInfo = Simulink.Bus.createObject(cov_idx);
+CovIdxBus = evalin('base', busInfo.busName);
+assignin('base','CovIdxBus', CovIdxBus);
+evalin('base', ['clear ' busInfo.busName]);
 
 assignin(mw, "acf_params", acf_params)
 assignin(mw, "mov_square_avg", mov_square_avg)
 assignin(mw, "spectral_analysis_param", spectral_analysis_param)
 
 
-%% load the initial parameters
-
-
-baseline_param = load("baseline_file.mat");
-
-base_params = baseline_param.data.Data(end,:);
