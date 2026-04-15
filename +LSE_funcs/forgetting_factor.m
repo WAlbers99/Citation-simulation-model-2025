@@ -34,7 +34,7 @@ function dynamic_forgetting_factor = forgetting_factor(a_k1,l_k1,y_k1,theta_k,si
 %
 %#codegen
 
-raw_dynamic_forgetting_factor = 1 - 1/sigma_0 * (1 - a_k1 * l_k1) * (y_k1 - a_k1 * theta_k)^2;
+raw_dynamic_forgetting_factor = 1 -  1/sigma_0*(1 - a_k1 * l_k1) * (y_k1 - a_k1 * theta_k)^2 ;
 
 dynamic_forgetting_factor = max(min_val, raw_dynamic_forgetting_factor);
 

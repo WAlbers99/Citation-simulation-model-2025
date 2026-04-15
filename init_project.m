@@ -1,26 +1,35 @@
 %% runtime parameters
 
-INVERSION_CONTROLLER = Simulink.Parameter(0); %NDI= 0, INDI =1;
+INVERSION_CONTROLLER = Simulink.Parameter(1); %NDI= 0, INDI =1;
 runtime_param = struct();
-runtime_param.monitoring_method = 1; % 0 dynamic, 1 acf,2 mov square, 3 variance
+runtime_param.monitoring_method = 3; % 0 dynamic, 1 acf,2 mov square, 3 variance
 
 runtime_param.const_lambda = 1;
 runtime_param.sigma0 = 3;
 runtime_param.min_lambda = 0.25;
 
+n_window = 25;
+
 % monitoring parameters
 acf_params = struct();
-acf_params.treshold = 4.5e-4;
+acf_params.treshold = 3e-4;
 acf_params.k_gap = 6;
-acf_params.N_window = 50;
+acf_params.N_window = n_window;
 
 mov_square_avg = struct();
-mov_square_avg.n_samples = 25;
+mov_square_avg.n_samples = n_window;
 mov_square_avg.treshold = 3e-4;
 
 spectral_analysis_param = struct();
-spectral_analysis_param.threshold = 1.05;
-spectral_analysis_param.N_window = 50;
+spectral_analysis_param.threshold = 2e-4; 
+spectral_analysis_param.N_window = n_window; 
+
+threshold.x = 3e-4;
+threshold.z = 1e-3;
+threshold.m = 1e-2;
+threshold.y = 2e-5;
+threshold.l = 2e-6;
+threshold.n = 3e-6;
 
 % gains and time constants
 
@@ -36,24 +45,26 @@ ndi_lc = struct();
 ndi_lc.pitch.p   =  10;
 ndi_lc.roll.p    =  10;
 ndi_lc.yaw.p     =  10;
-
-ndi_lc.pitch.i   =  3;
-ndi_lc.roll.i    =  3;
-ndi_lc.yaw.i     =  3;
+ndi_lc.pitch.i   =  5;
+ndi_lc.roll.i    =  5;
+ndi_lc.yaw.i     =  5;
 
 
 indi_lc = struct();
-indi_lc.pitch.p   = 8;
-indi_lc.pitch.i   = 6;
-indi_lc.roll.p    = 8;
-indi_lc.roll.i    = 7;
-indi_lc.yaw.p     = 6;
+indi_lc.pitch.p   = 10;
+indi_lc.pitch.i   = 5;
+indi_lc.roll.p    = 10;
+indi_lc.roll.i    = 5;
+indi_lc.yaw.p     = 10;
 indi_lc.yaw.i     = 5;
 
-joystick_filtering.pitch = 0.1;
-joystick_filtering.roll  = 0.1;
-joystick_filtering.beta  = 0.1;
+joystick_filtering.pitch = 0.3;
+joystick_filtering.roll  = 0.3;
+joystick_filtering.beta  = 0.3;
 
+sideslip_controller = struct();
+sideslip_controller.p = -2;
+sideslip_controller.i = -1;
 
 %% constant parameters
 
@@ -125,13 +136,12 @@ cov_idx.cm = k:(k + cov_idx.n_cm - 1);  k = k + cov_idx.n_cm;
 cov_idx.cn = k:(k + cov_idx.n_cn - 1); 
 cov_idx.total_length = cov_idx.cn(end);
 
-kt_to_ms = 1 ;%0.5144444;
 
 % --- initial parameters and covariance
 
 %have a small value here otherwise, get the singular matrix warnings at the
 %beginning of the simulation
-base_params = 0.0*ones(31,1); 
+base_params = 0.01*ones(31,1); 
 
 large_value = 10000;
 cov.cx = large_value*eye(param_idx.n_cx);

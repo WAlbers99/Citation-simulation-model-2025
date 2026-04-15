@@ -1,0 +1,7 @@
+cx0: 0 cxa: 1 cxa2:2 cxq: 3 cxde: 4
+cy0: 5 cyb: 6 cyp: 7 cyr: 8 clda: 9 cldr:10
+cz0:11 cza:12 czq:13 czde:14
+cl0:15 clb:16 clp:17 clr:18 clda:19 cldr:20
+cm0:21 cma:22 cmq:23 cmde:24
+cn0:25 cnb:26 cnp:27 cnr:28 cnda:29 cndr:30
+

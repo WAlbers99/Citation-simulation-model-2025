@@ -45,9 +45,9 @@ function [p_k,P_cov_new, L_k] = Recursive_LSE(y_k,h_k,p_k_min, lambda_k, P_cov_o
 L_k = P_cov_old * h_k  / (h_k.' * P_cov_old * h_k  + lambda_k);
 
 % update new parameter
-p_k = p_k_min + L_k * (y_k -h_k.' * p_k_min);
+p_k = p_k_min + L_k * (y_k - h_k.' * p_k_min);
 
 % new covariance matrix
-P_cov_new = (eye(length(h_k)) - L_k * h_k.') * P_cov_old / lambda_k;
+P_cov_new = 1 / lambda_k * (P_cov_old - L_k * h_k.' * P_cov_old) ;
 
 end

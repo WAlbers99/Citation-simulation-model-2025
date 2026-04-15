@@ -3,14 +3,6 @@ function [acf_result,innovation_buffer] = acf_monitoring(innovation, k_gap, N_wi
 %   Detailed explanation goes here
 %#codegen
 
-% N_window = 50;
-% k_gap = 5; % 0 < kgap 
-
-% % make buffer to store innovation
-% persistent innovation_buffer
-% if isempty(innovation_buffer)
-%     innovation_buffer = zeros(N_window,'like',innovation);
-% end
 
 % cycle buffer
 innovation_buffer(2:end) =innovation_buffer(1:end-1);
