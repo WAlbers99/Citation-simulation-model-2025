@@ -1,7 +1,10 @@
 clear all
 
-input_file = "../results/failure_ndi_controller.mat";
-data = load(input_file);
+flight_type = 'baseline'; %baseline, failure
+controller = 'ndi'; %rate, ndi, indi
+storage_path = flight_type + "_"+ controller;
+file_path = "..\results\" + storage_path + "_controller.mat";
+data = load(file_path);
 data = data.data;
 
 failure_moment = find(data.get("failure_signal").Values.Data==1);
@@ -10,7 +13,7 @@ failure_moment = failure_moment(1);
 end
 
 
-%% get the parameters indices
+% get the parameters indices
 % --- sizes per channel (number of parameters) ---
 param_idx = struct();
 param_idx.n_cx = 5;
@@ -52,6 +55,15 @@ cov_idx.cm = k:(k + cov_idx.n_cm - 1);  k = k + cov_idx.n_cm;
 cov_idx.cn = k:(k + cov_idx.n_cn - 1); 
 cov_idx.total_length = cov_idx.cn(end);
 
+
+threshold.x = 3e-4;
+threshold.z = 1e-3;
+threshold.m = 1e-2;
+threshold.y = 2e-5;
+threshold.l = 2e-6;
+threshold.n = 3e-6;
+
+
 %% trajectory plot
 
 % load position data
@@ -89,13 +101,9 @@ quiver3( ...
     dx(arrow_indices), ...
     dy(arrow_indices), ...
     dz(arrow_indices), ...
-    0.2, 'k', 'LineWidth',1.5)
+    0.5, 'k', 'LineWidth',2)
 
 view(160,60)
-
-% if ~isempty(failure_moment)
-% legend({'', '',}, 'Location', 'east')
-% end
 
 
 grid minor
@@ -103,12 +111,13 @@ zlim([0 2000])
 zlabel('altitude (m)')
 xlabel('x (m)')
 ylabel('y (m)')
+exportgraphics(gcf, storage_path + '\flight_trajectory.pdf');
 hold off
 
 %% statistical metric during flights
 
 variance_data = data.get("spectral_innovation").Values;
-labels_statistical = ['Cx' 'Cz' "Cm" 'Cy' 'Cl' 'Cn'];
+labels_statistical = ['C_x' 'C_z' "C_m" 'C_y' 'C_l' 'C_n'];
 colors = lines(20);
 % colors = colors(1:2:20,:);
 
@@ -121,16 +130,18 @@ end
 
 if ~isempty(failure_moment)
 xline(variance_data.Time(failure_moment), ...
-    '-.', 'Actuator failure', ...
+    '-.', ...
     'Color', [1 0 0 0.01], ...
     'LineWidth', 0.05)
+    legend([labels_statistical, 'failure'],'Location','NorthEast')
+else
+    legend(labels_statistical,'Location','NorthEast')
 end
 ylim([-0.5e-5 4e-4])
 xlim([0 variance_data.Time(end)])
 grid on 
 grid minor
 ylabel('Monitoring metric (-)')
-legend(labels_statistical,'Location','NorthEast')
 xlabel("t (s)")
 hold off
 
@@ -138,12 +149,12 @@ hold off
 
 param = data.get("parameters").Values;
 
-names.x = {'Cx0', 'Cxa', 'Cxa2',  'Cxq', 'Cxde'};
-names.z = {'Cz0', 'Cza', 'Czq', 'Czde'};
-names.m = {'Cm0', 'Cma', 'Cmq', 'Cmde'};
-names.y = {'Cy0', 'Cyb', 'Cyp','Cyr', 'Cyda', 'Cydr'};
-names.l = {'Cl0', 'Clb', 'Clp','Clr', 'Clda', 'Cldr'};
-names.n = {'Cn0', 'Cnb', 'Cnp','Cnr', 'Cnda', 'Cndr'};
+names.x = {'C_{x0}', 'C_{xa}', 'C_{xa2}','C_{xq}', 'C_{x\delta_e}'};
+names.z = {'C_{z0}', 'C_{za}', 'C_{zq}', 'C_{z\delta_e}'};
+names.m = {'C_{m0}', 'C_{ma}', 'C_{mq}', 'C_{m\delta_e}'};
+names.y = {'C_{y0}', 'C_{yb}', 'C_{yp}', 'C_{yr}', 'C_{y\delta_a}', 'C_{y\delta_r}'};
+names.l = {'C_{l0}', 'C_{lb}', 'C_{lp}', 'C_{lr}', 'C_{l\delta_a}', 'C_{l\delta_r}'};
+names.n = {'C_{n0}', 'C_{nb}', 'C_{np}',' C_{nr}', 'C_{n\delta_a}', 'C_{n\delta_r}'};
 
 p.x = param.Data(:,param_idx.cx(1,[1,2,4,5,]));
 p.y = param.Data(:,param_idx.cy);
@@ -152,35 +163,329 @@ p.l = param.Data(:,param_idx.cl);
 p.m = param.Data(:,param_idx.cm);
 p.n = param.Data(:,param_idx.cn);
 
-function parameter_plot(parameters,names,time, failure_moment, fignum)
+function parameter_plot(parameters,names,time, failure_moment, fignum, storage_info, storage_path, titlename)
 figure(fignum)
 clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+
 hold on
 plot(time,parameters)
 if ~isempty(failure_moment)
 xline(time(failure_moment), ...
-    '-.', 'Actuator failure', ...
+    '-.',  ...
     'Color', [1 0 0 0.01], ...
     'LineWidth', 0.05)
+    legend([names, 'failure'])
+else
+    legend(names)
 end
-legend(names)
 grid minor
 xlim([0 time(end)])
+title(titlename)
 
 xlabel('t (s)')
 ylabel('coefficient') 
 hold off
+if storage_info
+    coefficient = names{1}(3);
+    exportgraphics(gcf, storage_path + '\'+ coefficient + '_coefficients.pdf');
 
 end
 
-parameter_plot(p.x, names.x([1,2,4,5]), param.Time, failure_moment,4)
-parameter_plot(p.y, names.y, param.Time, failure_moment,5)
-parameter_plot(p.z, names.z, param.Time, failure_moment,6)
-parameter_plot(p.l, names.l, param.Time, failure_moment,7)
-parameter_plot(p.m, names.m, param.Time, failure_moment,8)
-parameter_plot(p.n, names.n, param.Time, failure_moment,9)
+end
+
+
+save_flag = true;
+parameter_plot(p.x, names.x([1,2,4,5]), param.Time, failure_moment,4,save_flag, storage_path, ['X parameters ('  flight_type  ')'])
+parameter_plot(p.y, names.y,            param.Time, failure_moment,5,save_flag, storage_path, ['Y parameters ('  flight_type  ')'])
+parameter_plot(p.z, names.z,            param.Time, failure_moment,6,save_flag, storage_path, ['Z parameters ('  flight_type  ')'])
+parameter_plot(p.l, names.l,            param.Time, failure_moment,7,save_flag, storage_path, ['L parameters ('  flight_type  ')'])
+parameter_plot(p.m, names.m,            param.Time, failure_moment,8,save_flag, storage_path, ['M parameters ('  flight_type  ')'])
+parameter_plot(p.n, names.n,            param.Time, failure_moment,9,save_flag, storage_path, ['N parameters ('  flight_type  ')'])
 
 
 
 %% reference tracking, actuator command and actuator state
+
+save_flag = true;
+
+actuator_commands = data.get('Actuator commands').Values;
+actuator_state =    data.get("Actuators actual").Values;
+pilot_commands = data.get('Pilot_inputs').Values;
+pqr = data.get("pqr").Values;
+beta = data.get('alpha_beta').Values;
+
+figure(10)
+clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+hold on
+plot(actuator_state.Time, actuator_commands.data(:,1)*180/pi )
+plot(actuator_state.Time, actuator_state.data(:,1)*180/pi, '--' )
+grid minor
+xlim([0 actuator_state.Time(end)])
+xlabel('t (s)')
+ylabel('\delta_e (deg)')
+title('Elevator')
+if ~isempty(failure_moment)
+    xline(pilot_commands.Time(failure_moment), ...
+    '-.',  ...
+    'Color', [1 0 0 0.01], ...
+    'LineWidth', 0.05)
+    legend( 'command', 'state', 'failure', 'Location','SouthEast')
+
+else
+    legend( 'command', 'state', 'Location','SouthEast')
+
+end
+
+if save_flag
+    exportgraphics(gcf, storage_path + '\elevator.pdf');
+end
+
+hold off
+
+figure(11)
+clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+hold on
+plot(actuator_state.Time, actuator_commands.data(:,2)*180/pi )
+plot(actuator_state.Time, actuator_state.data(:,2)*180/pi, '--')
+grid minor
+xlim([0 actuator_state.Time(end)])
+max_deflection = max(abs(actuator_commands.data(:,2)*180/pi));
+% ylim([-max_deflection,max_deflection])
+
+xlabel('t (s)')
+ylabel('\delta_a (deg)')
+title('Aileron')
+if ~isempty(failure_moment)
+    xline(pilot_commands.Time(failure_moment), ...
+    '-.',  ...
+    'Color', [1 0 0 0.01], ...
+    'LineWidth', 0.05)
+    legend( 'command', 'state', 'failure', 'Location','SouthEast')
+
+else
+    legend( 'command', 'state', 'Location','SouthEast')
+
+end
+if save_flag
+    exportgraphics(gcf, storage_path + '\aileron.pdf');
+end
+
+hold off
+
+figure(12)
+clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+hold on
+plot(actuator_state.Time, actuator_commands.data(:,3)*180/pi )
+plot(actuator_state.Time, actuator_state.data(:,3)*180/pi, '--')
+grid minor
+xlabel('t (s)')
+xlim([0 actuator_state.Time(end)])
+% ylim([-3,3])
+ylabel('\delta_r (deg)')
+title('rudder')
+
+if ~isempty(failure_moment)
+    xline(pilot_commands.Time(failure_moment), ...
+    '-.',  ...
+    'Color', [1 0 0 0.01], ...
+    'LineWidth', 0.05)
+    legend( 'command', 'state', 'failure', 'Location','SouthEast')
+
+else
+    legend( 'command', 'state', 'Location','SouthEast')
+
+end
+
+if save_flag
+    exportgraphics(gcf, storage_path + '\rudder.pdf');
+end
+
+hold off
+
+figure(13)
+clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+hold on
+plot(pilot_commands.Time, -0.5*pilot_commands.data(:,1)*180/pi); %scale by -0.5 at command filtering
+plot(pqr.Time, pqr.data(:,2)*180/pi);
+grid minor
+xlim([0 pilot_commands.Time(end)])
+% ylim([-6, 6])
+xlabel('t (s)')
+ylabel('Pitch rate (deg/s)');
+if ~isempty(failure_moment)
+    xline(pilot_commands.Time(failure_moment), ...
+    '-.',  ...
+    'Color', [1 0 0 0.01], ...
+    'LineWidth', 0.05)
+    legend( 'q_{ref}', 'q', 'failure', 'Location','SouthEast')
+
+else
+    legend( 'q_{ref}', 'q', 'Location','SouthEast')
+
+end
+if save_flag
+    exportgraphics(gcf, storage_path + '\pitchrate.pdf');
+end
+
+hold off
+
+figure(14)
+clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+hold on
+plot(pilot_commands.Time, -0.5*pilot_commands.data(:,2)*180/pi); %scale by -0.5 at command filtering
+plot(pqr.Time, pqr.data(:,1)*180/pi);
+xlim([0 pilot_commands.Time(end)])
+% ylim([-20, 20])
+grid minor
+xlabel('t (s)')
+ylabel('Roll rate (deg/s)');
+legend('p_{ref}', 'p')
+if ~isempty(failure_moment)
+    xline(pilot_commands.Time(failure_moment), ...
+    '-.',  ...
+    'Color', [1 0 0 0.01], ...
+    'LineWidth', 0.05)
+    legend( 'p_{ref}', 'p', 'failure', 'Location','SouthEast')
+
+else
+    legend( 'p_{ref}', 'p', 'Location','SouthEast')
+
+end
+
+if save_flag
+    exportgraphics(gcf, storage_path + '\rollrate.pdf');
+end
+
+hold off
+
+figure(15)
+clf
+set(gcf, 'Position', [100, 100, 600, 200]);    
+hold on
+plot(pilot_commands.Time, 0.5*pilot_commands.data(:,3)*180/pi); %scale by 0.5 at command filtering
+plot(beta.Time, beta.data(:,2)*180/pi);
+grid minor
+xlim([0 pilot_commands.Time(end)])
+if ~isempty(failure_moment)
+    xline(pilot_commands.Time(failure_moment), ...
+    '-.',  ...
+    'Color', [1 0 0 0.01], ...
+    'LineWidth', 0.05)
+    legend( '\beta_{ref}', '\beta', 'failure', 'Location','SouthEast')
+
+else
+    legend( '\beta_{ref}', '\beta', 'Location','SouthEast')
+
+end
+
+xlabel('t (s)')
+ylabel('\beta (deg)' );
+ylim([-5,5])
+if save_flag
+    exportgraphics(gcf, storage_path + '\sideslip.pdf');
+end
+
+hold off
+
+%% Statistical metrics traces
+
+labels = ["C_x", "C_m", "C_z", "C_y", "C_l", "C_n"];
+save_flag = true;
+
+metrics = data.get("spectral_innovation").Values;
+
+thresholds = [threshold.x, threshold.m, threshold.z, threshold.y, threshold.l, threshold.n];
+
+for i=1:6
+    figure(15+i)
+    clf
+    set(gcf, 'Position', [100, 100, 600, 200]);    
+    hold on
+    plot(metrics.Time, metrics.Data(:,i)); 
+    grid minor
+    xlim([0 metrics.Time(end)])
+
+    % max_dev = max(metrics.Data(20 * 100:end,i));
+    % ylim([0 max_dev])
+
+    xlabel('t (s)')
+    ylabel('\sigma^2' )
+    title('Statistical metric for ' + labels(i))
+    yline(thresholds(i),... 
+          '--', ...
+        'Color', 'm', ...
+        'LineWidth', 0.05)
+    ylim([0 1.1*thresholds(i)])
+
+
+    if ~isempty(failure_moment)
+        xline(metrics.Time(failure_moment), ...
+        '-.', ...
+        'Color', 'r', ...
+        'LineWidth', 0.05)
+        legend('Metric', 'threshold', 'failure')
+    else
+        legend('Metric', 'threshold')
+    end
+
+    hold off 
+
+
+    if save_flag
+        exportgraphics(gcf, storage_path+ '\'  + labels(i) + '_statistical_metric.pdf');
+    end
+        
+end
+
+%% covariance plots
+save_flag = true;
+cov = data.get("cov_params").Values;
+labels = ["C_x", "C_y", "C_z", "C_l", "C_m", "C_n"];
+for i=1:6
+
+    figure(22+i)
+    clf
+    set(gcf, 'Position', [100, 100, 600, 150]);    
+
+    if i==1
+        indices = cov_idx.cx;
+        % this includes the aoa^2 term (3rd term) which is removed
+        indices = reshape(indices, [param_idx.n_cx,param_idx.n_cx] );
+        indices = indices([1 2 4 5],[ 1 2 4 5]);
+        indices = indices(:);
+    elseif i==2 
+        indices = cov_idx.cy;
+    elseif i==3 
+        indices = cov_idx.cz;
+    elseif i==4
+        indices = cov_idx.cl;
+    elseif i==5  
+        indices = cov_idx.cm;
+    else
+        indices = cov_idx.cn;
+    end
+
+    max_value = max(cov.Data(indices,:));
+    hold on
+    plot(cov.Time, max_value,'Color', 'b', 'linewidth', 1.5)
+    plot(cov.Time, abs(cov.Data(indices,:)), 'Color', [0.5 0.5 0.5], 'linewidth', 0.5)
+    title(string(labels(i)) + " covariance")
+    grid minor
+    xlim([0 metrics.Time(end)])
+    xlabel('t (s)')
+    ylabel('|\sigma_{ij}|^2')
+    hold off
+    if save_flag
+        exportgraphics(gcf, storage_path+ '\'  + labels(i) + '_covariance.pdf');
+    end
+
+end
+
+
 

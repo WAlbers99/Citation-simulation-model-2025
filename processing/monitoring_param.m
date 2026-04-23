@@ -1,5 +1,9 @@
 clear all;
-data = load("..\results\baseline_ndi_controller.mat");
+
+flight_type = 'baseline'; %baseline, failure
+controller = 'ndi'; %rate, ndi, indi
+file_path = "..\results\" + flight_type + "_"+ controller + "_controller.mat";
+data = load(file_path);
 data = data.data;
 data_dynamic_forgettings = load("..\results\monitoring_baseline_adaptive_forgetting_factor_3.mat" );
 data_dynamic_forgettings = data_dynamic_forgettings.data;
@@ -36,7 +40,7 @@ for i=2:7
     plot(acf_monitoring.Time, acf_monitoring.Data(:,i-1), 'linewidth', 1.5)
     plot(mov_square.Time,         mov_square.Data(:,i-1), 'linewidth', 1.5)
     plot(spectral.Time,             spectral.Data(:,i-1), 'linewidth', 1.5)
-    xline(failure_time ,'--r', 'linewidth', 0.2)
+    % xline(failure_time ,'--r', 'linewidth', 0.2)
 
     title(labels(i-1) )
     xlim([0 acf_monitoring.Time(end)])
@@ -69,9 +73,9 @@ for i=2:7
     exportgraphics(gcf, "Sensitivity_monitoring_params_" + labels(i-1) +  ".pdf")
 
 
-    xlim([failure_time-1,failure_time+1])
-    legend( {'auto correlation' ,'Moving square',  'Spectral', 'Actuator failure'},'Location', "northwest")
-    exportgraphics(gcf, "zoomed_Sensitivity_monitoring_params_" + labels(i-1) +  ".pdf")
+    % xlim([failure_time-1,failure_time+1])
+    % legend( {'auto correlation' ,'Moving square',  'Spectral', 'Actuator failure'},'Location', "northwest")
+    % exportgraphics(gcf, "zoomed_Sensitivity_monitoring_params_" + labels(i-1) +  ".pdf")
 
 
 

@@ -152,8 +152,19 @@ cov.cm = large_value*eye(param_idx.n_cm);
 cov.cn = large_value*eye(param_idx.n_cn);
 
 % indi parameters are fixed
-params_indi = load("baseline_file.mat");
-params_indi = params_indi.data.Data(end,:);
+% params_indi = load("results/baseline_ndi_controller.mat");
+% params_indi = params_indi.data.Data.get('Parameters');
+% params_indi= params_indi(end,:);
+% Keep all params and select filtered at simulink initialization
+params_indi = [ ...
+   -0.0203,  0.5708,  0.0100, -12.5013, -0.6011,   ... %cx
+    0.0000, -0.7412, -0.0565,  0.8415, -0.0420,  0.2239, ... %Cy
+   -0.1388, -5.5520, -8.3824, -0.6796,   ... %Cz
+    0.0000, -0.0987, -0.4499,  0.1660, -0.1852,  0.0309, ... %Cl
+    0.0145, -0.7686, -5.7896, -1.1072, ... %Cm
+    0.0000,  0.1458, -0.0576, -0.2132, -0.0079, -0.0959 ... %Cn
+];
+
 
 % assign structs to the model workspace
 mdl = 'Citation_FlightGear_v2';
