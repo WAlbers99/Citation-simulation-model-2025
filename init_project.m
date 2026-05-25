@@ -1,6 +1,6 @@
 %% runtime parameters
 
-INVERSION_CONTROLLER = Simulink.Parameter(1); %NDI= 0, INDI =1;
+INVERSION_CONTROLLER = Simulink.Parameter(0); %NDI= 0, INDI =1;
 runtime_param = struct();
 runtime_param.monitoring_method = 3; % 0 dynamic, 1 acf,2 mov square, 3 variance
 
@@ -24,12 +24,12 @@ spectral_analysis_param = struct();
 spectral_analysis_param.threshold = 2e-4; 
 spectral_analysis_param.N_window = n_window; 
 
-threshold.x = 3e-4;
-threshold.z = 1e-3;
-threshold.m = 1e-2;
-threshold.y = 2e-5;
-threshold.l = 2e-6;
-threshold.n = 3e-6;
+threshold.x = 9e-5;
+threshold.z = 1e-4;
+threshold.m = 1e-4;
+threshold.y = 1.3e-5;
+threshold.l = 1e-6;
+threshold.n = 2e-7; 
 
 % gains and time constants
 
@@ -37,7 +37,7 @@ classical_gains = struct();
 classical_gains.aileron.p = -1;
 classical_gains.aileron.i = -0.5;
 classical_gains.elevator.p = -2;
-classical_gains.elevator.i = -0.5;
+classical_gains.elevator.i = -1.5;
 classical_gains.rudder.p = -2;
 classical_gains.rudder.i = -0.1;
 
@@ -47,7 +47,7 @@ ndi_lc.roll.p    =  10;
 ndi_lc.yaw.p     =  10;
 ndi_lc.pitch.i   =  5;
 ndi_lc.roll.i    =  5;
-ndi_lc.yaw.i     =  5;
+ndi_lc.yaw.i     =  1;
 
 
 indi_lc = struct();
@@ -56,7 +56,7 @@ indi_lc.pitch.i   = 5;
 indi_lc.roll.p    = 10;
 indi_lc.roll.i    = 5;
 indi_lc.yaw.p     = 10;
-indi_lc.yaw.i     = 5;
+indi_lc.yaw.i     = 1;
 
 joystick_filtering.pitch = 0.3;
 joystick_filtering.roll  = 0.3;
@@ -68,10 +68,10 @@ sideslip_controller.i = -1;
 
 %% constant parameters
 
-Inertia.Ixx = 15351; %kg m^2
-Inertia.Iyy = 22965; %kg m^2
-Inertia.Izz = 36220; %kg m^2
-Inertia.Ixz = 1908;  %kg m^2
+Inertia.Ixx = 11187.8; %kg m^2
+Inertia.Iyy = 22854.8; %kg m^2
+Inertia.Izz = 31974.8; %kg m^2
+Inertia.Ixz = 1930.1;  %kg m^2
 
 Inertia.I = [Inertia.Ixx,   0,              -Inertia.Ixz;
               0,            Inertia.Iyy,    0;
@@ -82,7 +82,7 @@ Inertia.Iinv = inv(Inertia.I);
 aircraft.b = 13.250; %m
 aircraft.S = 24.99; % m^2
 aircraft.c =  1.9910; %m
-aircraft.m = 5000; % kg
+aircraft.m = 4500; % kg
 
 atmos.g = 9.80665; %m^2
 atmos.lamda_trop = -0.0065; % k/m
@@ -142,7 +142,7 @@ cov_idx.total_length = cov_idx.cn(end);
 %have a small value here otherwise, get the singular matrix warnings at the
 %beginning of the simulation
 base_params = 0.01*ones(31,1); 
-
+cov = struct();
 large_value = 10000;
 cov.cx = large_value*eye(param_idx.n_cx);
 cov.cy = large_value*eye(param_idx.n_cy);
@@ -157,12 +157,12 @@ cov.cn = large_value*eye(param_idx.n_cn);
 % params_indi= params_indi(end,:);
 % Keep all params and select filtered at simulink initialization
 params_indi = [ ...
-   -0.0203,  0.5708,  0.0100, -12.5013, -0.6011,   ... %cx
-    0.0000, -0.7412, -0.0565,  0.8415, -0.0420,  0.2239, ... %Cy
-   -0.1388, -5.5520, -8.3824, -0.6796,   ... %Cz
-    0.0000, -0.0987, -0.4499,  0.1660, -0.1852,  0.0309, ... %Cl
-    0.0145, -0.7686, -5.7896, -1.1072, ... %Cm
-    0.0000,  0.1458, -0.0576, -0.2132, -0.0079, -0.0959 ... %Cn
+   -0.0392,    0.6211,0, -14.1503,   -0.770,  ... %cx
+    0.0000,   -0.7523,   -0.0591,    0.852,  -0.0354,    0.2300, ... %Cy
+   -0.1551,   -5.4704,   -7.1932,   -0.678,  ... %Cz
+    0.0000,   -0.1035,   -0.4516,    0.177,  -0.1828,    0.0321,  ... %Cl
+    0.0102,   -0.6581,   -3.1212,   -0.967,... %Cm
+   -0.0000,    0.1481 ,  -0.0800 ,  -0.2091, -0.0079,   -0.0952,  ... %Cn
 ];
 
 

@@ -27,7 +27,7 @@ Vw915 = 0;
 winddir = -27*(pi/180);
 
 % Load trim data file
-trimdatafile = 'CitTrim_AE4311_2025_V80_A1000_M5000_GearDown.tri'; % also contains the c.g. position
+trimdatafile = 'CitTrim_AE4311_2023_V120_A7500_M4500.tri'; % also contains the c.g. position
 
 if not(isempty(trimdatafile))
 load(trimdatafile,'-mat');

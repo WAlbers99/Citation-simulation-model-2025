@@ -1,8 +1,7 @@
 clear all;
 
-flight_type = 'baseline'; %baseline, failure
-controller = 'ndi'; %rate, ndi, indi
-file_path = "..\results\" + flight_type + "_"+ controller + "_controller.mat";
+
+file_path = "..\results\monitoring_baseline_methods_25";
 data = load(file_path);
 data = data.data;
 data_dynamic_forgettings = load("..\results\monitoring_baseline_adaptive_forgetting_factor_3.mat" );
@@ -40,7 +39,7 @@ for i=2:7
     plot(acf_monitoring.Time, acf_monitoring.Data(:,i-1), 'linewidth', 1.5)
     plot(mov_square.Time,         mov_square.Data(:,i-1), 'linewidth', 1.5)
     plot(spectral.Time,             spectral.Data(:,i-1), 'linewidth', 1.5)
-    % xline(failure_time ,'--r', 'linewidth', 0.2)
+    xline(failure_time ,'--r', 'linewidth', 0.2)
 
     title(labels(i-1) )
     xlim([0 acf_monitoring.Time(end)])
@@ -68,14 +67,14 @@ for i=2:7
     threshold_mov  =  max(    mov_square.Data(t_wait * 100:failure_time * 100,i-1));
     threshold_spec =  max(      spectral.Data(t_wait * 100:failure_time * 100,i-1));
        
-    fprintf('%s, %.3e, %.3e, %.3e, ratio between peak failure and\n', labels(i-1) , ratio_acf, ratio_mov, ratio_spec )
+    % fprintf('%s, %.3e, %.3e, %.3e, ratio between peak failure and\n', labels(i-1) , ratio_acf, ratio_mov, ratio_spec )
     fprintf('%s, %.3e, %.3e, %.3e, max value before failure\n', labels(i-1), threshold_acf, threshold_mov, threshold_spec);
     exportgraphics(gcf, "Sensitivity_monitoring_params_" + labels(i-1) +  ".pdf")
 
 
-    % xlim([failure_time-1,failure_time+1])
-    % legend( {'auto correlation' ,'Moving square',  'Spectral', 'Actuator failure'},'Location', "northwest")
-    % exportgraphics(gcf, "zoomed_Sensitivity_monitoring_params_" + labels(i-1) +  ".pdf")
+    xlim([failure_time-1,failure_time+1])
+    legend( {'auto correlation' ,'Moving square',  'Spectral', 'Actuator failure'},'Location', "northwest")
+    exportgraphics(gcf, "zoomed_Sensitivity_monitoring_params_" + labels(i-1) +  ".pdf")
 
 
 
@@ -108,7 +107,7 @@ legend([labels(i) 'failure'],'Location', "south" , "Orientation",'Horizontal')
 grid minor
 hold off
 exportgraphics(gcf, "Sensitivity_dynamic_forgetting_factor_" + labels(i) +  ".pdf")
-xlim([failure_time-1,failure_time+1])
+xlim([failure_time_dynamic-0.2,failure_time_dynamic+1])
 exportgraphics(gcf, "zoomed_Sensitivity_dynamic_forgetting_factor_" + labels(i) +  ".pdf")
 
 end

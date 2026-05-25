@@ -1,9 +1,11 @@
 clear all
 
-flight_type = 'baseline'; %baseline, failure
-controller = 'ndi'; %rate, ndi, indi
+flight_type = 'failure'; %baseline, failure
+controller = 'indi'; %rate, ndi, indi
 storage_path = flight_type + "_"+ controller;
-file_path = "..\results\" + storage_path + "_controller.mat";
+file_path = "..\results\" + storage_path + ".mat";
+% file_path = "..\results\" + "test_flight_forgetting.mat";
+% file_path = "..\results\monitoring_baseline_adaptive_forgetting_factor_10.mat";
 data = load(file_path);
 data = data.data;
 
@@ -19,6 +21,7 @@ param_idx = struct();
 param_idx.n_cx = 5;
 param_idx.n_cy = 6;
 param_idx.n_cz = 4;
+
 param_idx.n_cl = 6;
 param_idx.n_cm = 4;
 param_idx.n_cn = 6;
@@ -56,12 +59,13 @@ cov_idx.cn = k:(k + cov_idx.n_cn - 1);
 cov_idx.total_length = cov_idx.cn(end);
 
 
-threshold.x = 3e-4;
-threshold.z = 1e-3;
-threshold.m = 1e-2;
-threshold.y = 2e-5;
-threshold.l = 2e-6;
-threshold.n = 3e-6;
+threshold.x = 9e-5;
+threshold.z = 1e-4;
+threshold.m = 1e-4;
+threshold.y = 1.3e-5;
+threshold.l = 1e-6;
+threshold.n = 2e-7; 
+
 
 
 %% trajectory plot
@@ -77,15 +81,12 @@ dy = diff(position.data(:,1));
 dx = diff(position.data(:,2));
 dz = diff(altitude.data);
 
-% if the failure moment does not exist we can leave it empty 
-% otherwise get the first moment where the failure is given to mark it
-
+% plot trajectory and direction
 
 figure(1)
 clf
 hold on
-
-% plot trajectory and direction
+% trajectory
 plot3(position.data(:,2),position.data(:,1),  altitude.data, 'b', 'LineWidth',1.5)
 
 if ~isempty(failure_moment)
@@ -93,7 +94,7 @@ if ~isempty(failure_moment)
 
 end
 
-
+% direction arrows
 quiver3( ...
     position.data(arrow_indices,2), ...
     position.data(arrow_indices,1), ...
@@ -107,7 +108,7 @@ view(160,60)
 
 
 grid minor
-zlim([0 2000])
+zlim([0 8000])
 zlabel('altitude (m)')
 xlabel('x (m)')
 ylabel('y (m)')
@@ -149,12 +150,12 @@ hold off
 
 param = data.get("parameters").Values;
 
-names.x = {'C_{x0}', 'C_{xa}', 'C_{xa2}','C_{xq}', 'C_{x\delta_e}'};
-names.z = {'C_{z0}', 'C_{za}', 'C_{zq}', 'C_{z\delta_e}'};
-names.m = {'C_{m0}', 'C_{ma}', 'C_{mq}', 'C_{m\delta_e}'};
-names.y = {'C_{y0}', 'C_{yb}', 'C_{yp}', 'C_{yr}', 'C_{y\delta_a}', 'C_{y\delta_r}'};
-names.l = {'C_{l0}', 'C_{lb}', 'C_{lp}', 'C_{lr}', 'C_{l\delta_a}', 'C_{l\delta_r}'};
-names.n = {'C_{n0}', 'C_{nb}', 'C_{np}',' C_{nr}', 'C_{n\delta_a}', 'C_{n\delta_r}'};
+names.x = {'C_{x0}', 'C_{xa}', 'C_{xa2}','C_{xq}', 'C_{xde}'};
+names.z = {'C_{z0}', 'C_{za}', 'C_{zq}', 'C_{zde}'};
+names.m = {'C_{m0}', 'C_{ma}', 'C_{mq}', 'C_{mde}'};
+names.y = {'C_{y0}', 'C_{yb}', 'C_{yp}', 'C_{yr}', 'C_{yda}', 'C_{ydr}'};
+names.l = {'C_{l0}', 'C_{lb}', 'C_{lp}', 'C_{lr}', 'C_{lda}', 'C_{ldr}'};
+names.n = {'C_{n0}', 'C_{nb}', 'C_{np}',' C_{nr}', 'C_{nda}', 'C_{ndr}'};
 
 p.x = param.Data(:,param_idx.cx(1,[1,2,4,5,]));
 p.y = param.Data(:,param_idx.cy);
@@ -169,7 +170,9 @@ clf
 set(gcf, 'Position', [100, 100, 600, 200]);    
 
 hold on
-plot(time,parameters)
+
+
+plot(time,parameters, 'LineWidth',1.5)
 if ~isempty(failure_moment)
 xline(time(failure_moment), ...
     '-.',  ...
@@ -187,21 +190,29 @@ xlabel('t (s)')
 ylabel('coefficient') 
 hold off
 if storage_info
-    coefficient = names{1}(3);
+    coefficient = names{1}(4);
     exportgraphics(gcf, storage_path + '\'+ coefficient + '_coefficients.pdf');
+    if ~isempty(failure_moment)
+    xlim([failure_moment*0.01-0.1, failure_moment*0.01+4])
+    
+    if coefficient == 'y'
+    ylim([-0.1 0.3])
+    end
+    exportgraphics(gcf, storage_path + '\'+ coefficient + '_coefficients_zoomed.pdf');
 
+    end
 end
 
 end
 
-
+time = 0:0.01:size(param.Time);
 save_flag = true;
-parameter_plot(p.x, names.x([1,2,4,5]), param.Time, failure_moment,4,save_flag, storage_path, ['X parameters ('  flight_type  ')'])
-parameter_plot(p.y, names.y,            param.Time, failure_moment,5,save_flag, storage_path, ['Y parameters ('  flight_type  ')'])
-parameter_plot(p.z, names.z,            param.Time, failure_moment,6,save_flag, storage_path, ['Z parameters ('  flight_type  ')'])
-parameter_plot(p.l, names.l,            param.Time, failure_moment,7,save_flag, storage_path, ['L parameters ('  flight_type  ')'])
-parameter_plot(p.m, names.m,            param.Time, failure_moment,8,save_flag, storage_path, ['M parameters ('  flight_type  ')'])
-parameter_plot(p.n, names.n,            param.Time, failure_moment,9,save_flag, storage_path, ['N parameters ('  flight_type  ')'])
+parameter_plot(p.x, names.x([1,2,4,5]), variance_data.Time, failure_moment,4,save_flag, storage_path, ['X force coefficients ('  flight_type  ')'])
+parameter_plot(p.y, names.y,            variance_data.Time, failure_moment,5,save_flag, storage_path, ['Y force coefficients ('  flight_type  ')'])
+parameter_plot(p.z, names.z,            variance_data.Time, failure_moment,6,save_flag, storage_path, ['Z force coefficients ('  flight_type  ')'])
+parameter_plot(p.l, names.l,            variance_data.Time, failure_moment,7,save_flag, storage_path, ['Roll moment coefficients ('  flight_type  ')'])
+parameter_plot(p.m, names.m,            variance_data.Time, failure_moment,8,save_flag, storage_path, ['Pitch moment coefficients ('  flight_type  ')'])
+parameter_plot(p.n, names.n,            variance_data.Time, failure_moment,9,save_flag, storage_path, ['Yaw moment coefficients ('  flight_type  ')'])
 
 
 
@@ -263,14 +274,18 @@ if ~isempty(failure_moment)
     '-.',  ...
     'Color', [1 0 0 0.01], ...
     'LineWidth', 0.05)
-    legend( 'command', 'state', 'failure', 'Location','SouthEast')
+    legend( 'command', 'state', 'failure', 'Location','southeast')
 
 else
-    legend( 'command', 'state', 'Location','SouthEast')
+    legend( 'command', 'state', 'Location','NorthEast')
 
 end
 if save_flag
     exportgraphics(gcf, storage_path + '\aileron.pdf');
+    if ~isempty(failure_moment)
+         xlim([failure_moment*0.01-0.1, failure_moment*0.01+10])
+         exportgraphics(gcf, storage_path + '\aileron_zoomed.pdf');
+    end
 end
 
 hold off
@@ -284,7 +299,7 @@ plot(actuator_state.Time, actuator_state.data(:,3)*180/pi, '--')
 grid minor
 xlabel('t (s)')
 xlim([0 actuator_state.Time(end)])
-% ylim([-3,3])
+ylim([-5,5])
 ylabel('\delta_r (deg)')
 title('rudder')
 
@@ -351,15 +366,19 @@ if ~isempty(failure_moment)
     '-.',  ...
     'Color', [1 0 0 0.01], ...
     'LineWidth', 0.05)
-    legend( 'p_{ref}', 'p', 'failure', 'Location','SouthEast')
+    legend( 'p_{ref}', 'p', 'failure', 'Location','NorthEast')
 
 else
-    legend( 'p_{ref}', 'p', 'Location','SouthEast')
+    legend( 'p_{ref}', 'p', 'Location','NorthEast')
 
 end
 
 if save_flag
     exportgraphics(gcf, storage_path + '\rollrate.pdf');
+     if ~isempty(failure_moment)
+        xlim([failure_moment*0.01-0.1, failure_moment*0.01+10])
+        exportgraphics(gcf, storage_path + '\rollrate_zoomed.pdf');
+    end
 end
 
 hold off
@@ -392,6 +411,9 @@ if save_flag
 end
 
 hold off
+%%
+% phi = data.get("attitude").Values;
+% plot(phi.Time,phi.Data(:,1)*180/pi)
 
 %% Statistical metrics traces
 
@@ -405,7 +427,8 @@ thresholds = [threshold.x, threshold.m, threshold.z, threshold.y, threshold.l, t
 for i=1:6
     figure(15+i)
     clf
-    set(gcf, 'Position', [100, 100, 600, 200]);    
+    % set(gcf, 'Position', [100, 100, 600, 200]);  
+    set(gcf)
     hold on
     plot(metrics.Time, metrics.Data(:,i)); 
     grid minor
@@ -421,7 +444,9 @@ for i=1:6
           '--', ...
         'Color', 'm', ...
         'LineWidth', 0.05)
-    ylim([0 1.1*thresholds(i)])
+
+    lim = max(1.1*thresholds(i), max(metrics.Data(500:end,i)));
+    ylim([0 lim])
 
 
     if ~isempty(failure_moment)
@@ -439,8 +464,11 @@ for i=1:6
 
     if save_flag
         exportgraphics(gcf, storage_path+ '\'  + labels(i) + '_statistical_metric.pdf');
-    end
-        
+        if ~isempty(failure_moment)
+            xlim([failure_moment*0.01-0.1, failure_moment*0.01+4])
+        exportgraphics(gcf, storage_path+ '\'  + labels(i) + '_statistical_metric_zoomed.pdf');
+        end
+     end
 end
 
 %% covariance plots
